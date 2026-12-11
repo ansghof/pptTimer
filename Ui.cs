@@ -340,7 +340,8 @@ class Stepper : Surf
         tb.MaxLength = 3;
         tb.Text = val.ToString(fmt);
         tb.TextChanged += delegate { OnTyped(); };
-        tb.Leave += delegate { sync = true; tb.Text = val.ToString(fmt); sync = false; };
+        // this.val: im Konstruktor wuerde "val" sonst den Startwert-Parameter meinen
+        tb.Leave += delegate { sync = true; tb.Text = this.val.ToString(this.fmt); sync = false; };
         tb.GotFocus += delegate { tb.SelectAll(); };
         tb.MouseWheel += delegate(object s, MouseEventArgs me) { Step(me.Delta > 0 ? 1 : -1); };
         tb.KeyDown += delegate(object s, KeyEventArgs ke)
