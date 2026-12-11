@@ -196,7 +196,7 @@ class MainForm : Form
         stH.ValueChanged += timeChanged; stM.ValueChanged += timeChanged; stS.ValueChanged += timeChanged;
         stWarn.ValueChanged += timeChanged; stCrit.ValueChanged += timeChanged;
         segMode.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); ResetTimer(); } };
-        segKind.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); Tick(); } };
+        segKind.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); ResetTimer(); } };
         swTop.CheckedChanged += delegate { TopMost = swTop.Checked; };
         swHot.CheckedChanged += delegate { if (IsHandleCreated) SetHotkeys(swHot.Checked); };
 
@@ -214,6 +214,7 @@ class MainForm : Form
         tick.Tick += delegate { Tick(); };
         tick.Start();
 
+        AutoRunIfClock();
         UpdateButtons();
         ResumeLayout(false);
         ApplyOverlay();
@@ -235,9 +236,14 @@ class MainForm : Form
         pnlDur.Visible = IsDur;
         pnlClock.Visible = !IsDur;
         pnlWarn.Visible = IsCountdown;
-        lblHint.Text = IsCountdown
-            ? "Zählt rückwärts bis 0, danach als  −mm:ss  in Rot weiter."
-            : "Zählt aufwärts; ab dem Ziel als  +mm:ss  in Rot weiter.";
+        if (IsDur)
+            lblHint.Text = IsCountdown
+                ? "Zählt rückwärts bis 0, danach als  −mm:ss  in Rot weiter."
+                : "Zählt aufwärts; ab dem Ziel als  +mm:ss  in Rot weiter.";
+        else
+            lblHint.Text = IsCountdown
+                ? "Läuft automatisch bis zur Uhrzeit, danach als  −mm:ss  weiter."
+                : "Läuft automatisch aufwärts; ab der Zielzeit als  +mm:ss  weiter.";
     }
 
     // ---------- Bildschirme ----------
@@ -368,9 +374,23 @@ class MainForm : Form
             btnCompact.Text = "Kompaktansicht";
             btnCompact.Icon = 4;
             ClientSize = new Size(ClientSize.Width, fullClientH);
+            KeepOnScreen();
         }
         btnCompact.Invalidate();
         compact = on;
+    }
+
+    // Nach dem Aufklappen das Fenster in den sichtbaren Bereich schieben (z. B. wenn es unten rechts geparkt war)
+    void KeepOnScreen()
+    {
+        Rectangle wa = Screen.FromControl(this).WorkingArea;
+        Rectangle b = Bounds;
+        int x = b.X, y = b.Y;
+        if (b.Bottom > wa.Bottom) y = wa.Bottom - b.Height;
+        if (b.Right > wa.Right) x = wa.Right - b.Width;
+        if (y < wa.Top) y = wa.Top;
+        if (x < wa.Left) x = wa.Left;
+        if (x != b.X || y != b.Y) Location = new Point(x, y);
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -478,7 +498,7 @@ class MainForm : Form
 
     void StopTimer()
     {
-        if (!sw.IsRunning) return;
+        if (!sw.IsRunning || !IsDur) return;   // bei Zielzeit laeuft der Timer immer
         sw.Stop();
         UpdateButtons();
         Tick();
@@ -488,14 +508,24 @@ class MainForm : Form
     {
         sw.Reset();
         hasRun = false;
+        AutoRunIfClock();
         UpdateButtons();
         Tick();
     }
 
+    // Bei Zielzeit (Uhrzeit) startet der Timer automatisch und laeuft immer; Start/Stop sind dann ohne Funktion.
+    void AutoRunIfClock()
+    {
+        if (IsDur) return;
+        startWall = DateTime.Now;
+        sw.Restart();
+        hasRun = true;
+    }
+
     void UpdateButtons()
     {
-        btnStart.Enabled = !sw.IsRunning;
-        btnStop.Enabled = sw.IsRunning;
+        btnStart.Enabled = IsDur && !sw.IsRunning;
+        btnStop.Enabled = IsDur && sw.IsRunning;
         btnStart.Text = (hasRun && !sw.IsRunning && IsDur) ? "Weiter" : "Start";
     }
 
@@ -561,6 +591,8 @@ class MainForm : Form
         card.Status = status;
         card.StatusCol = stCol;
         card.Progress = progress;
+        card.Paused = !sw.IsRunning;
+        ov.Paused = !sw.IsRunning;
         card.Goal = (pptActive ? "Präsentation aktiv  ·  " : "") +
             (IsDur ? (g > 0 ? "Ziel " + Fmt(g, true) : "") : "Ziel " + ClockSpan().ToString());
         card.Invalidate();

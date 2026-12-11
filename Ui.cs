@@ -104,6 +104,7 @@ class TimeCard : Surf
     public Color StatusCol = T.Muted;
     public string Goal = "";
     public float Progress = -1;
+    public bool Paused;
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -113,7 +114,13 @@ class TimeCard : Surf
         T.FillRound(g, r, 18, T.Card);
         using (GraphicsPath p = T.Round(r, 18)) using (Pen pen = new Pen(Color.FromArgb(46, 51, 64), 1)) g.DrawPath(pen, p);
 
-        using (Brush b = new SolidBrush(StatusCol)) g.FillEllipse(b, 20, 20, 8, 8);
+        if (Paused)
+        {
+            // Pausesymbol statt Punkt, solange der Timer nicht laeuft
+            T.FillRound(g, new RectangleF(20, 18, 3.5f, 11), 1.2f, StatusCol);
+            T.FillRound(g, new RectangleF(26, 18, 3.5f, 11), 1.2f, StatusCol);
+        }
+        else using (Brush b = new SolidBrush(StatusCol)) g.FillEllipse(b, 20, 20, 8, 8);
         T.Text_(g, Status, T.SmallB, StatusCol, new RectangleF(34, 14, 200, 20), StringAlignment.Near, StringAlignment.Center);
         T.Text_(g, Goal, T.Small, T.Muted, new RectangleF(Width - 220, 14, 200, 20), StringAlignment.Far, StringAlignment.Center);
         T.Text_(g, Time, T.Big, Col, new RectangleF(0, 28, Width, Height - 50), StringAlignment.Center, StringAlignment.Center);

@@ -44,7 +44,9 @@ class Overlay : Form
     public Color Fg = Color.White;
     public float FontPt = 48;
     public double Alpha = 1.0;
+    public bool Paused;          // Pausesymbol links neben der Zeit, solange der Timer nicht laeuft
     int lastLen = -1;
+    int slotL, slotR;            // reservierter Platz fuer das Symbol (damit die Ziffern nicht springen)
     int px, py;
 
     public Overlay()
@@ -85,7 +87,9 @@ class Overlay : Form
         RectangleF sb;
         using (GraphicsPath gp = TextPath(sample)) sb = gp.GetBounds();
         int pad = (int)Math.Ceiling(Stroke) + 4;
-        int w = (int)Math.Ceiling(sb.Width) + 2 * pad, h = (int)Math.Ceiling(sb.Height) + 2 * pad;
+        slotL = (int)Math.Ceiling(EmPx * 0.5f);
+        slotR = (pos == 1 || pos == 4) ? slotL : 0;   // mittig: rechts gleich viel Platz, damit die Zeit zentriert bleibt
+        int w = (int)Math.Ceiling(sb.Width) + 2 * pad + slotL + slotR, h = (int)Math.Ceiling(sb.Height) + 2 * pad;
         Rectangle b = scr.Bounds;
         int m = 24, x, y;
         switch (pos)
@@ -101,6 +105,11 @@ class Overlay : Form
         SetBounds(x, y, w, h);
         lastLen = Display.Length;
         Render();
+    }
+
+    static GraphicsPath RoundRect(float x, float y, float w, float h, float r)
+    {
+        return T.Round(new RectangleF(x, y, w, h), r);
     }
 
     public bool NeedsRelayout() { return Display.Length != lastLen; }
@@ -130,7 +139,7 @@ class Overlay : Form
                 int pad = (int)Math.Ceiling(Stroke) + 4;
                 using (Matrix mt = new Matrix())
                 {
-                    mt.Translate(w / 2f - (tb.X + tb.Width / 2f), pad - sb.Y);
+                    mt.Translate(slotL + (w - slotL - slotR) / 2f - (tb.X + tb.Width / 2f), pad - sb.Y);
                     gp.Transform(mt);
                 }
                 using (Pen pen = new Pen(Color.Black, Stroke * 2f))
@@ -139,6 +148,21 @@ class Overlay : Form
                     g.DrawPath(pen, gp);
                 }
                 using (Brush br = new SolidBrush(Fg)) g.FillPath(br, gp);
+
+                if (Paused)
+                {
+                    // Pausesymbol: zwei Balken, gleiche Optik wie die Ziffern (Umrandung + Fuellung)
+                    float bw = EmPx * 0.12f, gap = EmPx * 0.10f, bh = sb.Height * 0.78f;
+                    float ix = pad + Math.Max(0, (slotL - (2 * bw + gap)) / 2f) - Stroke * 0.5f;
+                    float iy = pad + (sb.Height - bh) / 2f;
+                    using (GraphicsPath ip = new GraphicsPath())
+                    {
+                        ip.AddPath(RoundRect(ix, iy, bw, bh, bw * 0.3f), false);
+                        ip.AddPath(RoundRect(ix + bw + gap, iy, bw, bh, bw * 0.3f), false);
+                        using (Pen pen = new Pen(Color.Black, Stroke * 2f)) { pen.LineJoin = LineJoin.Round; g.DrawPath(pen, ip); }
+                        using (Brush br = new SolidBrush(Fg)) g.FillPath(br, ip);
+                    }
+                }
             }
             IntPtr screenDc = Native2.GetDC(IntPtr.Zero);
             IntPtr memDc = Native2.CreateCompatibleDC(screenDc);
