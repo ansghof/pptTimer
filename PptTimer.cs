@@ -46,6 +46,8 @@ class Overlay : Form
     public double Alpha = 1.0;
     public bool Paused;          // Pausesymbol links neben der Zeit, solange der Timer nicht laeuft
     int lastLen = -1;
+    bool iconRight;
+    int curPos = 2;
     int slotL, slotR;            // reservierter Platz fuer das Symbol (damit die Ziffern nicht springen)
     int px, py;
 
@@ -87,8 +89,12 @@ class Overlay : Form
         RectangleF sb;
         using (GraphicsPath gp = TextPath(sample)) sb = gp.GetBounds();
         int pad = (int)Math.Ceiling(Stroke) + 4;
-        slotL = (int)Math.Ceiling(EmPx * 0.5f);
-        slotR = (pos == 1 || pos == 4) ? slotL : 0;   // mittig: rechts gleich viel Platz, damit die Zeit zentriert bleibt
+        int slot = (int)Math.Ceiling(EmPx * 0.65f);
+        curPos = pos;
+        bool leftPos = (pos == 0 || pos == 3);
+        iconRight = leftPos;                          // links verankert: Symbol rechts, damit die Ziffern am Rand bleiben
+        slotL = leftPos ? 0 : slot;
+        slotR = (leftPos || pos == 1 || pos == 4) ? slot : 0;   // mittig: beidseitig gleich viel Platz, damit die Zeit zentriert bleibt
         int w = (int)Math.Ceiling(sb.Width) + 2 * pad + slotL + slotR, h = (int)Math.Ceiling(sb.Height) + 2 * pad;
         Rectangle b = scr.Bounds;
         int m = 24, x, y;
@@ -139,9 +145,15 @@ class Overlay : Form
                 int pad = (int)Math.Ceiling(Stroke) + 4;
                 using (Matrix mt = new Matrix())
                 {
-                    mt.Translate(slotL + (w - slotL - slotR) / 2f - (tb.X + tb.Width / 2f), pad - sb.Y);
+                    // Ziffern am Bildschirmrand verankern: links buendig links, rechts buendig rechts, sonst zentriert
+                    float tx;
+                    if (curPos == 0 || curPos == 3) tx = (pad + slotL) - tb.X;
+                    else if (curPos == 2 || curPos == 5) tx = (w - pad - slotR) - (tb.X + tb.Width);
+                    else tx = slotL + (w - slotL - slotR) / 2f - (tb.X + tb.Width / 2f);
+                    mt.Translate(tx, pad - sb.Y);
                     gp.Transform(mt);
                 }
+                RectangleF tt = gp.GetBounds();
                 using (Pen pen = new Pen(Color.Black, Stroke * 2f))
                 {
                     pen.LineJoin = LineJoin.Round;
@@ -153,7 +165,9 @@ class Overlay : Form
                 {
                     // Pausesymbol: zwei Balken, gleiche Optik wie die Ziffern (Umrandung + Fuellung)
                     float bw = EmPx * 0.12f, gap = EmPx * 0.10f, bh = sb.Height * 0.78f;
-                    float ix = pad + Math.Max(0, (slotL - (2 * bw + gap)) / 2f) - Stroke * 0.5f;
+                    float iw = 2 * bw + gap;
+                    float gapT = EmPx * 0.14f + Stroke;   // Abstand zur Zeit (inkl. Umrandung)
+                    float ix = iconRight ? tt.Right + gapT : tt.Left - gapT - iw;
                     float iy = pad + (sb.Height - bh) / 2f;
                     using (GraphicsPath ip = new GraphicsPath())
                     {
