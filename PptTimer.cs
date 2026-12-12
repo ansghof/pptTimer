@@ -1,4 +1,5 @@
-﻿using System;
+﻿// PptTimer 1.1.1 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe LICENSE)
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;

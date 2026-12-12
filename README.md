@@ -1,4 +1,4 @@
-# PptTimer
+﻿# PptTimer
 
 Kleiner Timer/Countdown für Windows, der als Overlay über einer PowerPoint-Vollbildpräsentation eingeblendet wird. Die Steuerung läuft in einem separaten Fenster auf dem eigenen Bildschirm.
 
@@ -24,6 +24,12 @@ Kein SDK nötig, nur Windows 10/11 (nutzt den eingebauten .NET-Framework-Compile
 ```
 
 Ergebnis ist eine einzelne `PptTimer.exe` ohne weitere Dateien. Das Icon wird bei Bedarf mit `make-icon.ps1` erzeugt.
+
+## Version, Autor, Lizenz
+
+- Version 1.1.1
+- Autor: Ansgar Hoffmann
+- Lizenz: [MIT](LICENSE). Version und Autor stehen auch in den Datei-Eigenschaften der EXE (Details) und in der Titelleiste.
 
 ## Hinweise
 
