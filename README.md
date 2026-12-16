@@ -2,6 +2,46 @@
 
 Kleiner Timer/Countdown für Windows, der als Overlay über einer PowerPoint-Vollbildpräsentation eingeblendet wird. Die Steuerung läuft in einem separaten Fenster auf dem eigenen Bildschirm.
 
+![Der Timer oben rechts auf einer PowerPoint-Vollbildpräsentation](images/timer_auf_pr%C3%A4si.png)
+
+## Screenshots
+
+| Volle Ansicht | Kompaktansicht |
+| :---: | :---: |
+| <img src="images/vollansicht.png" alt="Steuerfenster mit allen Einstellungen" width="320"> | <img src="images/kompaktansicht.png" alt="Kompaktansicht mit Zeit und Start/Stop/Reset" width="320"> |
+
+## Download und erster Start
+
+1. `PptTimer.exe` von der [Release-Seite](https://github.com/ansghof/pptTimer/releases) herunterladen.
+2. Die Datei doppelklicken. Eine Installation gibt es nicht.
+3. Beim ersten Start erscheint meist die folgende Windows-Warnung.
+
+<img src="images/windows_warnung.png" alt="Windows-Warnung: Der Computer wurde durch Windows geschützt" width="360">
+
+### Warum erscheint die Warnung?
+
+Die Meldung kommt von Microsoft Defender SmartScreen. Windows zeigt sie bei Programmen aus dem Internet, die es noch nicht kennt. Bei PptTimer treffen dafür zwei Dinge zusammen:
+
+- **Die EXE ist nicht digital signiert.** Windows kann deshalb nicht prüfen, von wem sie stammt. Ein Code-Signing-Zertifikat kostet laufend Geld, was sich für dieses kleine, kostenlose Projekt nicht lohnt.
+- **Die Datei ist neu und wenig verbreitet.** SmartScreen bewertet auch, wie oft eine Datei schon heruntergeladen wurde.
+
+Die Warnung bedeutet nicht, dass etwas Schädliches gefunden wurde, sondern nur, dass Windows das Programm nicht kennt. Lade die EXE trotzdem nur von der oben verlinkten Release-Seite herunter. Wer sichergehen will, kann den Quellcode lesen und [selbst bauen](#bauen).
+
+### So startest du das Programm trotzdem
+
+1. In der Warnung auf **„Weitere Informationen"** klicken.
+2. Dann auf **„Trotzdem ausführen"** klicken.
+
+Für diese Datei fragt Windows danach in der Regel nicht mehr. Nach dem Download einer neuen Version kann die Warnung erneut erscheinen.
+
+Alternativ kannst du die Datei schon vor dem ersten Start freigeben: Rechtsklick auf `PptTimer.exe` → **Eigenschaften** → unten **„Zulassen"** anhaken → **OK**. In PowerShell geht das im Ordner der Datei so:
+
+```powershell
+Unblock-File .\PptTimer.exe
+```
+
+Auf verwalteten Firmenrechnern kann „Trotzdem ausführen" gesperrt sein. Dann hilft nur die IT-Abteilung.
+
 ## Funktionen
 
 - Countdown (danach `−mm:ss`) oder Timer (ab dem Ziel `+mm:ss`)
@@ -34,4 +74,4 @@ Ergebnis ist eine einzelne `PptTimer.exe` ohne weitere Dateien. Das Icon wird be
 ## Hinweise
 
 - Einstellungen: `%APPDATA%\PptTimer\settings.txt`
-- Die EXE ist nicht signiert, daher kann SmartScreen beim ersten Start warnen.
+- Zur Windows-Warnung beim ersten Start siehe [Download und erster Start](#download-und-erster-start).
