@@ -1,6 +1,6 @@
 # PptTimer für macOS
 
-Die Mac-Version hat den Funktionsumfang der Windows-Version 1.3.0. Sie ist auf Apple Silicon erprobt, auf Intel-Macs nicht getestet.
+Die Mac-Version hat den Funktionsumfang der Windows-Version 1.3.1. Sie ist auf Apple Silicon erprobt, auf Intel-Macs nicht getestet.
 
 ## Bauen und starten
 
@@ -33,4 +33,4 @@ Die App ist nicht notarisiert. Auf anderen Macs blockiert macOS den ersten Start
 xattr -cr ~/Downloads/PptTimer.app
 ```
 
-Die ausführliche Anleitung steht in der [README](../README.md#app-freigeben-einmalig) und als `LIESMICH.txt` im ZIP. Selbst gebaute Apps brauchen den Schritt nicht.
+Die ausführliche Anleitung steht in der [README](../README.md#app-freigeben-einmalig) und als `README.txt` im ZIP.

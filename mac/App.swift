@@ -1,4 +1,4 @@
-// PptTimer fuer macOS 1.3.0 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
+// PptTimer fuer macOS 1.3.1 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
 import AppKit
 import SwiftUI
 
@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hosting = NSHostingView(rootView: ContentView(model: model))
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 600),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "PowerPoint-Timer 1.3.0"
+        window.title = "PowerPoint-Timer 1.3.1"
         window.appearance = NSAppearance(named: .darkAqua)
         window.contentView = hosting
         window.isReleasedWhenClosed = false

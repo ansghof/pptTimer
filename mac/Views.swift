@@ -1,4 +1,4 @@
-// PptTimer fuer macOS 1.3.0 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
+// PptTimer fuer macOS 1.3.1 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
 import AppKit
 import SwiftUI
 

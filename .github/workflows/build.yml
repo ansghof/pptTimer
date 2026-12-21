@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir PptTimer-macOS
           ditto mac/PptTimer.app PptTimer-macOS/PptTimer.app
-          cp mac/LIESMICH.txt PptTimer-macOS/
+          cp mac/README.txt PptTimer-macOS/
           ditto -c -k --keepParent PptTimer-macOS PptTimer-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
