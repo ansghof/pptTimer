@@ -3,17 +3,24 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+VERSION=1.2.0
 APP=PptTimer.app
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+rm -rf "$APP" build
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 
 for arch in arm64 x86_64; do
-  xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos11.0" PptTimerMac.swift -o "PptTimer-$arch"
+  xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos11.0" *.swift -o "build/PptTimer-$arch"
 done
-lipo -create PptTimer-arm64 PptTimer-x86_64 -output "$APP/Contents/MacOS/PptTimer"
-rm PptTimer-arm64 PptTimer-x86_64
+lipo -create build/PptTimer-arm64 build/PptTimer-x86_64 -output "$APP/Contents/MacOS/PptTimer"
 
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+# App-Icon
+for size in 16 32 128 256 512; do
+  sips -z $size $size icon.png --out "build/icon.iconset/icon_${size}x${size}.png" >/dev/null
+  sips -z $((size * 2)) $((size * 2)) icon.png --out "build/icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns build/icon.iconset -o "$APP/Contents/Resources/PptTimer.icns"
+
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -21,9 +28,10 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>PptTimer</string>
   <key>CFBundleIdentifier</key><string>io.github.ansghof.ppttimer</string>
   <key>CFBundleName</key><string>PptTimer</string>
+  <key>CFBundleIconFile</key><string>PptTimer</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
@@ -32,6 +40,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+rm -rf build
 # lokale ("ad hoc") Signatur, kostenlos
 codesign --force --sign - "$APP"
 echo "OK: $(pwd)/$APP"

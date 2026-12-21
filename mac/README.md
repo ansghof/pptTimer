@@ -1,0 +1,28 @@
+# PptTimer für macOS (ungetestet)
+
+Die Mac-Version hat den Funktionsumfang der Windows-Version 1.2.0. Sie ist noch nicht auf einem Mac erprobt.
+
+## Bauen und starten
+
+Braucht Xcode, aber kein Apple-Entwicklerkonto.
+
+```bash
+bash build.sh
+```
+
+```bash
+open PptTimer.app
+```
+
+## Unterschiede zu Windows
+
+- Globale Hotkeys: `Ctrl+Option+S` / `R` / `O` / `+` / `−`
+- Kompaktansicht: `Cmd+K`
+- Zusätzlich steht die Zeit in der Menüleiste, es gibt kein Dock-Symbol.
+- Die Präsentation wird an einem bildschirmfüllenden Fenster von PowerPoint oder Keynote erkannt. Ein Editorfenster im Vollbildmodus kann deshalb auch als Präsentation gelten.
+
+Wird die Präsentation nicht erkannt: Menüleiste ⏱ → „Erkennungs-Diagnose kopieren“, innerhalb von 5 Sekunden die Präsentation starten, auf den Signalton warten und den Inhalt der Zwischenablage in ein Issue einfügen.
+
+## Weitergeben
+
+Die App ist nicht notarisiert. Auf anderen Macs blockiert macOS den ersten Start. Freigeben unter **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“**.
