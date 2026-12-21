@@ -1,5 +1,6 @@
 #!/bin/bash
-# Baut PptTimer.app (Apple Silicon und Intel). Braucht Xcode, kein Apple-Entwicklerkonto.
+# Baut PptTimer.app fuer den Prozessor dieses Macs. Braucht Xcode, kein Apple-Entwicklerkonto.
+# Universell (Apple Silicon und Intel): ARCHS="arm64 x86_64" bash build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -8,10 +9,15 @@ APP=PptTimer.app
 rm -rf "$APP" build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 
-for arch in arm64 x86_64; do
+if [ -z "${ARCHS:-}" ]; then
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then ARCHS=arm64; else ARCHS=x86_64; fi
+fi
+echo "Baue fuer: $ARCHS"
+
+for arch in $ARCHS; do
   xcrun swiftc -O -swift-version 5 -target "$arch-apple-macos11.0" *.swift -o "build/PptTimer-$arch"
 done
-lipo -create build/PptTimer-arm64 build/PptTimer-x86_64 -output "$APP/Contents/MacOS/PptTimer"
+lipo -create build/PptTimer-* -output "$APP/Contents/MacOS/PptTimer"
 
 # App-Icon
 for size in 16 32 128 256 512; do

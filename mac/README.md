@@ -14,6 +14,8 @@ bash build.sh
 open PptTimer.app
 ```
 
+Gebaut wird für den Prozessor des eigenen Macs. Eine App für Apple Silicon **und** Intel entsteht mit `ARCHS="arm64 x86_64" bash build.sh`; dafür muss Xcode Intel-Bibliotheken mitbringen, was nicht bei jeder Version der Fall ist.
+
 ## Unterschiede zu Windows
 
 - Globale Hotkeys: `Ctrl+Option+S` / `R` / `O` / `+` / `−`
