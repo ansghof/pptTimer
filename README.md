@@ -67,7 +67,7 @@ Ergebnis ist eine einzelne `PptTimer.exe` ohne weitere Dateien. Das Icon wird be
 
 ## Version, Autor, Lizenz
 
-- Version 1.1.1
+- Version 1.2.0
 - Autor: Ansgar Hoffmann
 - Lizenz: [MIT](LICENSE). Version und Autor stehen auch in den Datei-Eigenschaften der EXE (Details) und in der Titelleiste.
 
