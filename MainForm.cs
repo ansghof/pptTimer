@@ -1,4 +1,4 @@
-﻿// PptTimer 1.2.0 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe LICENSE)
+﻿// PptTimer 1.3.0 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe LICENSE)
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

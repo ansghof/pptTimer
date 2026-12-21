@@ -1,6 +1,6 @@
 ﻿# PptTimer
 
-Kleiner Timer/Countdown für Windows, der als Overlay über einer PowerPoint-Vollbildpräsentation eingeblendet wird. Die Steuerung läuft in einem separaten Fenster auf dem eigenen Bildschirm.
+Kleiner Timer/Countdown für Windows und macOS, der als Overlay über einer PowerPoint-Vollbildpräsentation eingeblendet wird. Die Steuerung läuft in einem separaten Fenster auf dem eigenen Bildschirm.
 
 ![Der Timer oben rechts auf einer PowerPoint-Vollbildpräsentation](images/timer_auf_pr%C3%A4si.png)
 
@@ -42,6 +42,14 @@ Unblock-File .\PptTimer.exe
 
 Auf verwalteten Firmenrechnern kann „Trotzdem ausführen" gesperrt sein. Dann hilft nur die IT-Abteilung.
 
+## macOS
+
+1. `PptTimer-macOS.zip` von der [Release-Seite](https://github.com/ansghof/pptTimer/releases) herunterladen und entpacken.
+2. `PptTimer.app` starten. Die App ist nicht notarisiert, macOS blockiert deshalb den ersten Start.
+3. Freigeben unter **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“**.
+
+Die Mac-Version ist auf Apple Silicon erprobt (selbst gebaut), auf Intel-Macs nicht getestet. Bauen, Tastenkürzel und Unterschiede zu Windows: [mac/README.md](mac/README.md).
+
 ## Funktionen
 
 - Countdown (danach `−mm:ss`) oder Timer (ab dem Ziel `+mm:ss`)
@@ -67,7 +75,7 @@ Ergebnis ist eine einzelne `PptTimer.exe` ohne weitere Dateien. Das Icon wird be
 
 ## Version, Autor, Lizenz
 
-- Version 1.2.0
+- Version 1.3.0
 - Autor: Ansgar Hoffmann
 - Lizenz: [MIT](LICENSE). Version und Autor stehen auch in den Datei-Eigenschaften der EXE (Details) und in der Titelleiste.
 
