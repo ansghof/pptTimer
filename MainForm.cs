@@ -15,7 +15,8 @@ class MainForm : Form
 
     TimeCard card;
     Seg segMode, segKind, segScreen;
-    Stepper stMin, stSec, stH, stM, stS, stWarn, stCrit;
+    Stepper stMin, stSec, stH, stM, stS, stWarn, stCrit, stWarnPct, stCritPct;
+    Seg segUnit;
     Panel pnlDur, pnlClock, pnlWarn;
     PosPicker posPicker;
     Slider slSize, slOpa;
@@ -137,12 +138,17 @@ class MainForm : Form
         // Warnfarben (nur Countdown)
         pnlWarn = new Panel { Left = X, Top = y, Width = W, Height = 36, BackColor = T.Bg };
         Lbl(pnlWarn, "Gelb ab", 0, 9);
-        stWarn = new Stepper(0, 999, 5, "0") { Left = 58, Top = 0, Width = 96, Height = 36 };
-        Lbl(pnlWarn, "Min", 160, 9);
-        Lbl(pnlWarn, "Rot ab", 214, 9);
-        stCrit = new Stepper(0, 999, 1, "0") { Left = 268, Top = 0, Width = 96, Height = 36 };
-        Lbl(pnlWarn, "Min", 370, 9);
+        Lbl(pnlWarn, "Rot ab", 152, 9);
+        // je ein Wertepaar fuer Minuten und Prozent, damit beim Umschalten nichts verloren geht
+        stWarn = new Stepper(0, 999, 5, "0") { Left = 54, Top = 0, Width = 92, Height = 36 };
+        stCrit = new Stepper(0, 999, 1, "0") { Left = 198, Top = 0, Width = 92, Height = 36 };
+        stWarnPct = new Stepper(0, 100, 20, "0") { Left = 54, Top = 0, Width = 92, Height = 36 };
+        stCritPct = new Stepper(0, 100, 5, "0") { Left = 198, Top = 0, Width = 92, Height = 36 };
+        segUnit = new Seg { Left = 300, Top = 0, Width = 120, Height = 36 };
+        segUnit.SetItems(new string[] { "Min", "%" }, 0);
         pnlWarn.Controls.Add(stWarn); pnlWarn.Controls.Add(stCrit);
+        pnlWarn.Controls.Add(stWarnPct); pnlWarn.Controls.Add(stCritPct);
+        pnlWarn.Controls.Add(segUnit);
         Controls.Add(pnlWarn);
         y += 36 + 12;
 
@@ -196,6 +202,8 @@ class MainForm : Form
         stMin.ValueChanged += timeChanged; stSec.ValueChanged += timeChanged;
         stH.ValueChanged += timeChanged; stM.ValueChanged += timeChanged; stS.ValueChanged += timeChanged;
         stWarn.ValueChanged += timeChanged; stCrit.ValueChanged += timeChanged;
+        stWarnPct.ValueChanged += timeChanged; stCritPct.ValueChanged += timeChanged;
+        segUnit.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); Tick(); } };
         segMode.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); ResetTimer(); } };
         segKind.SelectedChanged += delegate { if (!loading) { UpdateVisibility(); ResetTimer(); } };
         swTop.CheckedChanged += delegate { TopMost = swTop.Checked; };
@@ -237,6 +245,9 @@ class MainForm : Form
         pnlDur.Visible = IsDur;
         pnlClock.Visible = !IsDur;
         pnlWarn.Visible = IsCountdown;
+        bool pct = segUnit.Selected == 1;
+        stWarn.Visible = stCrit.Visible = !pct;
+        stWarnPct.Visible = stCritPct.Visible = pct;
         if (IsDur)
             lblHint.Text = IsCountdown
                 ? "Zählt rückwärts bis 0, danach als  −mm:ss  in Rot weiter."
@@ -547,6 +558,22 @@ class MainForm : Form
         return string.Format("{0:00}:{1:00}", s / 60, s % 60);
     }
 
+    // Ab welcher Restzeit (ms) wird gelb bzw. rot? Prozent beziehen sich auf die gesamte Laufzeit g.
+    void Thresholds(long g, out long warnMs, out long critMs)
+    {
+        if (segUnit.Selected == 1)
+        {
+            long total = Math.Max(0, g);
+            warnMs = total * stWarnPct.Value / 100;
+            critMs = total * stCritPct.Value / 100;
+        }
+        else
+        {
+            warnMs = (long)stWarn.Value * 60000;
+            critMs = (long)stCrit.Value * 60000;
+        }
+    }
+
     void Tick()
     {
         if (loading) return;
@@ -563,8 +590,10 @@ class MainForm : Form
             if (rem >= 0)
             {
                 text = Fmt(rem, true);
-                if (stCrit.Value > 0 && rem <= (long)stCrit.Value * 60000) col = T.Red;
-                else if (stWarn.Value > 0 && rem <= (long)stWarn.Value * 60000) col = T.Amber;
+                long warnMs, critMs;
+                Thresholds(g, out warnMs, out critMs);
+                if (critMs > 0 && rem <= critMs) col = T.Red;
+                else if (warnMs > 0 && rem <= warnMs) col = T.Amber;
             }
             else
             {
@@ -624,6 +653,9 @@ class MainForm : Form
             stSec.Value = (int)Num(d, "sec", 0, 59, stSec.Value);
             stWarn.Value = (int)Num(d, "warn", 0, 999, stWarn.Value);
             stCrit.Value = (int)Num(d, "crit", 0, 999, stCrit.Value);
+            stWarnPct.Value = (int)Num(d, "warnpct", 0, 100, stWarnPct.Value);
+            stCritPct.Value = (int)Num(d, "critpct", 0, 100, stCritPct.Value);
+            if (d.ContainsKey("unit") && d["unit"] == "pct") segUnit.Selected = 1;
             slSize.Value = (int)Num(d, "size", slSize.Minimum, slSize.Maximum, slSize.Value);
             slOpa.Value = (int)Num(d, "opacity", slOpa.Minimum, slOpa.Maximum, slOpa.Value);
             posPicker.Selected = (int)Num(d, "pos", 0, 5, posPicker.Selected);
@@ -662,6 +694,7 @@ class MainForm : Form
             int si = segScreen.Selected;
             File.WriteAllLines(SettingsFile, new string[] {
                 "min=" + stMin.Value, "sec=" + stSec.Value, "warn=" + stWarn.Value, "crit=" + stCrit.Value,
+                "warnpct=" + stWarnPct.Value, "critpct=" + stCritPct.Value, "unit=" + (segUnit.Selected == 1 ? "pct" : "min"),
                 "size=" + slSize.Value, "opacity=" + slOpa.Value, "pos=" + posPicker.Selected,
                 "screen=" + (preferredScreen ?? ((si >= 0 && si < screens.Count) ? screens[si].DeviceName : "")),
                 "hotkeys=" + (swHot.Checked ? "on" : "off"),
