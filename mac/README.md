@@ -27,4 +27,10 @@ Wird die Präsentation nicht erkannt: Menüleiste ⏱ → „Erkennungs-Diagnose
 
 ## Weitergeben
 
-Die App ist nicht notarisiert. Auf anderen Macs blockiert macOS den ersten Start. Freigeben unter **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“**.
+Die App ist nicht notarisiert. Auf anderen Macs blockiert macOS den ersten Start einer heruntergeladenen Kopie. Aufheben im Terminal (Pfad zur App anpassen):
+
+```bash
+xattr -cr ~/Downloads/PptTimer.app
+```
+
+Die ausführliche Anleitung steht in der [README](../README.md#app-freigeben-einmalig) und als `LIESMICH.txt` im ZIP. Selbst gebaute Apps brauchen den Schritt nicht.

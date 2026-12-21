@@ -45,8 +45,25 @@ Auf verwalteten Firmenrechnern kann „Trotzdem ausführen" gesperrt sein. Dann 
 ## macOS
 
 1. `PptTimer-macOS.zip` von der [Release-Seite](https://github.com/ansghof/pptTimer/releases) herunterladen und entpacken.
-2. `PptTimer.app` starten. Die App ist nicht notarisiert, macOS blockiert deshalb den ersten Start.
-3. Freigeben unter **Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“**.
+2. `PptTimer.app` in den Ordner **Programme** ziehen (oder liegen lassen, wo sie ist).
+3. Einmalig freigeben, siehe unten. Ohne diesen Schritt blockiert macOS den Start und bietet nur den Papierkorb an.
+
+### App freigeben (einmalig)
+
+Die App ist nicht notarisiert (dafür wäre ein kostenpflichtiges Apple-Entwicklerkonto nötig). macOS blockiert deshalb heruntergeladene Kopien. So hebst du die Sperre auf:
+
+1. **Terminal** öffnen (`Cmd+Leertaste`, „Terminal“ tippen, Enter).
+2. `xattr -cr ` eintippen oder von hier kopieren, **mit Leerzeichen am Ende**, noch nicht Enter drücken:
+
+   ```bash
+   xattr -cr 
+   ```
+3. `PptTimer.app` aus dem Finder in das Terminalfenster ziehen, dann Enter drücken. Es erscheint keine Meldung.
+4. Die App wie gewohnt doppelklicken.
+
+Der Befehl entfernt nur bei dieser App die Markierung „aus dem Internet geladen“. Führe ihn nur für Downloads von der oben verlinkten Release-Seite aus. Nach dem Download einer neuen Version ist er erneut nötig.
+
+**Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“** kann ebenfalls funktionieren, tat es in unserem Test aber nicht.
 
 Die Mac-Version ist auf Apple Silicon erprobt (selbst gebaut), auf Intel-Macs nicht getestet. Bauen, Tastenkürzel und Unterschiede zu Windows: [mac/README.md](mac/README.md).
 

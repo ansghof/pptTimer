@@ -29,7 +29,11 @@ jobs:
       - name: PptTimer.app bauen (Apple Silicon und Intel)
         run: ARCHS="arm64 x86_64" bash mac/build.sh
       - name: App packen
-        run: ditto -c -k --keepParent mac/PptTimer.app PptTimer-macOS.zip
+        run: |
+          mkdir PptTimer-macOS
+          ditto mac/PptTimer.app PptTimer-macOS/PptTimer.app
+          cp mac/LIESMICH.txt PptTimer-macOS/
+          ditto -c -k --keepParent PptTimer-macOS PptTimer-macOS.zip
       - uses: actions/upload-artifact@v4
         with:
           name: PptTimer-macOS
