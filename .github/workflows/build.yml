@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PptTimer.exe bauen
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PptTimer-Windows
+          path: PptTimer.exe
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PptTimer.app bauen (Apple Silicon und Intel)
+        run: ARCHS="arm64 x86_64" bash mac/build.sh
+      - name: App packen
+        run: ditto -c -k --keepParent mac/PptTimer.app PptTimer-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PptTimer-macOS
+          path: PptTimer-macOS.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Dateien an das Release haengen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # vorhandenes Release ergaenzen, sonst einen Entwurf anlegen
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" PptTimer.exe PptTimer-macOS.zip --clobber
+          else
+            gh release create "$TAG" PptTimer.exe PptTimer-macOS.zip --draft --title "PptTimer ${TAG#v}" --notes ""
+          fi
