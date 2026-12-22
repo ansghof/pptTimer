@@ -9,6 +9,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Text.RegularExpressions;
 
 static class Native
 {
@@ -142,19 +143,21 @@ class Overlay : Form
             {
                 g.Clear(Color.Transparent);
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                tb = gp.GetBounds();
+                // Ausrichten an den Ziffernplaetzen (alle Ziffern als 8), nicht an der sichtbaren Tinte -
+                // sonst springt die Zeit, weil z. B. eine 1 schmaler ist als eine 5
+                using (GraphicsPath rp = TextPath(Regex.Replace(Display, "[0-9]", "8"))) tb = rp.GetBounds();
                 int pad = (int)Math.Ceiling(Stroke) + 4;
+                float tx;
                 using (Matrix mt = new Matrix())
                 {
                     // Ziffern am Bildschirmrand verankern: links buendig links, rechts buendig rechts, sonst zentriert
-                    float tx;
                     if (curPos == 0 || curPos == 3) tx = (pad + slotL) - tb.X;
                     else if (curPos == 2 || curPos == 5) tx = (w - pad - slotR) - (tb.X + tb.Width);
                     else tx = slotL + (w - slotL - slotR) / 2f - (tb.X + tb.Width / 2f);
                     mt.Translate(tx, pad - sb.Y);
                     gp.Transform(mt);
                 }
-                RectangleF tt = gp.GetBounds();
+                RectangleF tt = tb; tt.Offset(tx, 0);
                 using (Pen pen = new Pen(Color.Black, Stroke * 2f))
                 {
                     pen.LineJoin = LineJoin.Round;
