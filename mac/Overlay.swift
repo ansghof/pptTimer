@@ -1,4 +1,4 @@
-// PptTimer fuer macOS 1.3.1 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
+// PptTimer fuer macOS 1.3.2 - Copyright (C) 2026 Ansgar Hoffmann - Lizenz: MIT (siehe ../LICENSE)
 import AppKit
 
 extension TimerColor {

@@ -1,6 +1,6 @@
 # PptTimer für macOS
 
-Die Mac-Version hat den Funktionsumfang der Windows-Version 1.3.1. Sie ist auf Apple Silicon erprobt, auf Intel-Macs nicht getestet.
+Die Mac-Version hat den Funktionsumfang der Windows-Version 1.3.2. Sie ist auf Apple Silicon erprobt, auf Intel-Macs nicht getestet.
 
 ## Bauen und starten
 
