@@ -1,4 +1,8 @@
 ﻿using System.Reflection;
+using System.Runtime.InteropServices;
+
+// DLLs fuer DllImport nur aus System32 laden (nicht aus dem Ordner der EXE, z. B. "Downloads")
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
 // Datei-Eigenschaften der EXE (Explorer: Rechtsklick > Eigenschaften > Details)
 [assembly: AssemblyTitle("PptTimer")]

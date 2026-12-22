@@ -74,7 +74,7 @@ Die Mac-Version ist auf Apple Silicon erprobt (selbst gebaut), auf Intel-Macs ni
 - Overlay: weiße Schrift mit schwarzem Rand, sonst komplett durchsichtig und klick-durchlässig, immer im Vordergrund
 - Position (6 Stellen), Schriftgröße, Deckkraft, beliebiger Bildschirm
 - Warnfarben (gelb/rot ab einstellbarer Restzeit, wahlweise in Minuten oder in Prozent der Gesamtzeit)
-- Start / Stop / Reset, globale Hotkeys (`Strg+Alt+S` / `R` / `O` / `+` / `-`), abschaltbar
+- Start / Stop / Reset, globale Hotkeys (`Strg+Alt+S` / `R` / `O` / `Bild↑` / `Bild↓`), abschaltbar
 - Start mit PowerPoint: Timer startet, sobald eine Präsentation beginnt (Vollbild und Fenstermodus, mehrsprachig); beim Beenden läuft er weiter
 - Overlay folgt dem Monitor der Präsentation
 - Robust gegen Standby, Monitorwechsel und Sperren

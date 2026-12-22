@@ -33,7 +33,8 @@ class MainForm : Form
     Timer fixTimer = new Timer();
     ToolTip tips = new ToolTip();
     Btn btnStart, btnStop, btnReset, btnRefresh;
-    Label lblHint, lblSizeVal, lblOpaVal;
+    Label lblHint, lblSizeVal, lblOpaVal, lblFoot;
+    const string FootText = "Globale Tastenkürzel (Strg+Alt+…):  S Start/Stop  ·  R Reset  ·  O Ein/Aus  ·  Bild↑ / Bild↓ = ±1 Minute";
     Timer tick = new Timer();
     WallWatch sw = new WallWatch();
     Overlay ov = new Overlay();
@@ -164,12 +165,12 @@ class MainForm : Form
         Controls.Add(swHot);
         tips.SetToolTip(swAuto, "Startet den Timer, sobald eine PowerPoint-Bildschirmpräsentation beginnt. Beim Beenden der Präsentation läuft er weiter.");
         tips.SetToolTip(swFollow, "Zeigt den Timer automatisch auf dem Bildschirm, auf dem die Präsentation läuft (folgt auch bei Monitorwechsel).");
-        tips.SetToolTip(swHot, "Strg+Alt+S/R/O/+/− auch außerhalb dieses Fensters.");
+        tips.SetToolTip(swHot, "Strg+Alt+S/R/O/Bild↑/Bild↓ auch außerhalb dieses Fensters.");
         y += 26 + 14;
 
-        Label foot = new Label { Left = X, Top = y, Width = W, Height = 34, ForeColor = Color.FromArgb(110, 118, 134), BackColor = T.Bg, Font = T.Small };
-        foot.Text = "Globale Tastenkürzel (Strg+Alt+…):  S Start/Stop  ·  R Reset  ·  O Ein/Aus  ·  + / − = ±1 Minute";
-        Controls.Add(foot);
+        lblFoot = new Label { Left = X, Top = y, Width = W, Height = 34, ForeColor = Color.FromArgb(110, 118, 134), BackColor = T.Bg, Font = T.Small };
+        lblFoot.Text = FootText;
+        Controls.Add(lblFoot);
         y += 34 + 8;
 
         btnCompact = new Btn { Text = "Kompaktansicht", Icon = 4, Left = X, Top = y, Width = W, Height = 32 };
@@ -183,6 +184,7 @@ class MainForm : Form
         FillScreens();
         LoadSettings();
         loading = false;
+        TopMost = swTop.Checked;
         UpdateVisibility();
 
         EventHandler overlayChanged = delegate { ApplyOverlay(); };
@@ -439,15 +441,28 @@ class MainForm : Form
         if (on)
         {
             uint mod = 0x0002 | 0x0001; // CTRL | ALT
-            Native.RegisterHotKey(Handle, HK_START, mod | 0x4000, (uint)Keys.S);
-            Native.RegisterHotKey(Handle, HK_RESET, mod | 0x4000, (uint)Keys.R);
-            Native.RegisterHotKey(Handle, HK_OVERLAY, mod | 0x4000, (uint)Keys.O);
-            Native.RegisterHotKey(Handle, HK_PLUS, mod, (uint)Keys.Oemplus);
-            Native.RegisterHotKey(Handle, HK_MINUS, mod, (uint)Keys.OemMinus);
+            List<string> taken = new List<string>();
+            // Kein + / - : Strg+Alt ist fuer Windows dasselbe wie AltGr, und AltGr++ ist auf deutschen Tastaturen "~".
+            Register(HK_START, mod | 0x4000, Keys.S, "S", taken);
+            Register(HK_RESET, mod | 0x4000, Keys.R, "R", taken);
+            Register(HK_OVERLAY, mod | 0x4000, Keys.O, "O", taken);
+            Register(HK_PLUS, mod, Keys.PageUp, "Bild↑", taken);
+            Register(HK_MINUS, mod, Keys.PageDown, "Bild↓", taken);
+            if (lblFoot != null)
+            {
+                lblFoot.Text = taken.Count == 0 ? FootText
+                    : "Von einem anderen Programm belegt: Strg+Alt+" + string.Join(", ", taken.ToArray());
+                lblFoot.ForeColor = taken.Count == 0 ? Color.FromArgb(110, 118, 134) : T.Amber;
+            }
         }
         else
             for (int i = 1; i <= 5; i++) Native.UnregisterHotKey(Handle, i);
         hotkeysOn = on;
+    }
+
+    void Register(int id, uint mod, Keys key, string name, List<string> taken)
+    {
+        if (!Native.RegisterHotKey(Handle, id, mod, (uint)key)) taken.Add(name);
     }
 
     protected override void WndProc(ref Message m)
@@ -659,6 +674,8 @@ class MainForm : Form
             slSize.Value = (int)Num(d, "size", slSize.Minimum, slSize.Maximum, slSize.Value);
             slOpa.Value = (int)Num(d, "opacity", slOpa.Minimum, slOpa.Maximum, slOpa.Value);
             posPicker.Selected = (int)Num(d, "pos", 0, 5, posPicker.Selected);
+            if (d.ContainsKey("overlay")) swOverlay.Checked = d["overlay"] != "off";
+            if (d.ContainsKey("top")) swTop.Checked = d["top"] == "on";
             if (d.ContainsKey("hotkeys")) swHot.Checked = d["hotkeys"] != "off";
             if (d.ContainsKey("auto")) swAuto.Checked = d["auto"] != "off";
             wantCompact = d.ContainsKey("compact") && d["compact"] == "on";
@@ -697,6 +714,8 @@ class MainForm : Form
                 "warnpct=" + stWarnPct.Value, "critpct=" + stCritPct.Value, "unit=" + (segUnit.Selected == 1 ? "pct" : "min"),
                 "size=" + slSize.Value, "opacity=" + slOpa.Value, "pos=" + posPicker.Selected,
                 "screen=" + (preferredScreen ?? ((si >= 0 && si < screens.Count) ? screens[si].DeviceName : "")),
+                "overlay=" + (swOverlay.Checked ? "on" : "off"),
+                "top=" + (swTop.Checked ? "on" : "off"),
                 "hotkeys=" + (swHot.Checked ? "on" : "off"),
                 "auto=" + (swAuto.Checked ? "on" : "off"),
                 "compact=" + (compact ? "on" : "off"),

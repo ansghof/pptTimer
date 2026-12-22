@@ -390,6 +390,7 @@ class Stepper : Surf
         int v;
         if (tb.Text.Length > 0 && int.TryParse(tb.Text, out v))
         {
+            if (v > max) { sync = true; tb.Text = max.ToString(fmt); tb.SelectionStart = tb.Text.Length; sync = false; }
             v = Math.Max(min, Math.Min(max, v));
             if (v != val) { val = v; if (ValueChanged != null) ValueChanged(this, EventArgs.Empty); }
         }

@@ -27,6 +27,40 @@ struct Settings: Codable, Equatable {
     var compact = false
 }
 
+// Fehlende Werte (z. B. eine neue Einstellung nach einem Update) behalten ihren Standard,
+// statt dass alle gespeicherten Einstellungen verworfen werden. In einer Extension, damit Settings() bleibt.
+extension Settings {
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) {
+            if let saved = try? c.decodeIfPresent(T.self, forKey: key) { value = saved }
+        }
+        read(.mode, &mode)
+        read(.kind, &kind)
+        read(.minutes, &minutes)
+        read(.seconds, &seconds)
+        read(.hour, &hour)
+        read(.minute, &minute)
+        read(.second, &second)
+        read(.unit, &unit)
+        read(.warnMin, &warnMin)
+        read(.critMin, &critMin)
+        read(.warnPct, &warnPct)
+        read(.critPct, &critPct)
+        read(.position, &position)
+        read(.fontSize, &fontSize)
+        read(.opacity, &opacity)
+        read(.screenID, &screenID)
+        read(.showOverlay, &showOverlay)
+        read(.onTop, &onTop)
+        read(.autoStart, &autoStart)
+        read(.follow, &follow)
+        read(.hotkeys, &hotkeys)
+        read(.compact, &compact)
+    }
+}
+
 enum TimerColor { case normal, amber, red, darkRed }
 
 struct Display: Equatable {
